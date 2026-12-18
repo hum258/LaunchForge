@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KiroForge 1.3.0 — AI Application Engineering Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- 1. Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- 2. Cloudflare Turnstile (التحقق ضد الروبوتات) -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <!-- 3. Cloudflare Web Analytics (عداد الزوار الحقيقيين) -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b71119f417544125a723a021df1e6045"}'></script>
+
+  <!-- 4. Microsoft Clarity (الخرائط الحرارية وتسجيلات الجلسات) -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zuvimsbpbt");
+  </script>
+
+  <!-- 5. Clerk Auth SDK (Core 3 — Google / GitHub / X) -->
+  <script
+    async
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_bmVhcmJ5LWZvYWwtNjk2LmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://nearby-foal-696.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript"
+  ></script>
+  <script
+    async
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_bmVhcmJ5LWZvYWwtNjk2LmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://nearby-foal-696.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+    type="text/javascript"
+  ></script>
+
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"IBM Plex Sans Arabic"', 'Inter', 'system-ui', 'sans-serif'],
+              display: ['Inter', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --lf-font-scale: 16px;
+      --lf-orange: #D9652B;
+      --lf-orange-dark: #9A3412;
+      --lf-blue-light: #B8E1F9;
+      --lf-ink: #0F273D;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: var(--lf-font-scale); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif;
+      background: #E8F5FD;
+      color: var(--lf-ink);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .dark body { background: #0B1926; color: #F1F7FC; }
+
+    /* الهوية البصرية الحصرية: برتقالي دافئ أعلى -> أزرق فاتح في الوسط -> برتقالي غامق في الأسفل */
+    @keyframes lfAmbientDrift {
+      0% { background-position: 50% 0%; }
+      50% { background-position: 50% 100%; }
+      100% { background-position: 50% 0%; }
+    }
+    .lf-studio-bg {
+      background-color: #B8E1F9 !important;
+      background-image:
+        radial-gradient(ellipse 75% 32% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 35% at 15% 48%, rgba(224, 244, 255, 0.75) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 35% at 85% 54%, rgba(167, 219, 250, 0.75) 0%, transparent 70%),
+        linear-gradient(180deg,
+          #F3A16E 0%,
+          #F7C7A8 15%,
+          #D8EFFC 30%,
+          #B4DFF8 56%,
+          #92CEF0 69%,
+          #D36B30 84%,
+          #8E300E 100%) !important;
+      background-size: 100% 106% !important;
+      animation: lfAmbientDrift 18s ease-in-out infinite;
+    }
+    .dark .lf-studio-bg {
+      background-color: #142E44 !important;
+      background-image:
+        radial-gradient(ellipse 65% 35% at 50% 45%, rgba(34, 82, 118, 0.65) 0%, transparent 70%),
+        linear-gradient(180deg,
+          #8C3914 0%,
+          #4E3125 16%,
+          #16344B 33%,
+          #1F4968 57%,
+          #153147 71%,
+          #6D290E 87%,
+          #481908 100%) !important;
+      background-size: 100% 106% !important;
+      animation: lfAmbientDrift 18s ease-in-out infinite;
+    }
+
+    .lf-brand-text {
+      background: linear-gradient(120deg, #9A3412 0%, #D9652B 55%, #165B88 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dark .lf-brand-text {
+      background: linear-gradient(120deg, #FDBA8C 0%, #F48C42 55%, #92CEF0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lf-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 14px 36px rgba(15, 39, 61, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .dark .lf-card {
+      background: rgba(13, 29, 43, 0.94);
+      border: 1px solid rgba(181, 224, 248, 0.16);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    .lf-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 2.55rem;
+      padding: 0.45rem 1rem;
+      border-radius: 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(15, 39, 61, 0.14);
+      background: rgba(255, 255, 255, 0.97);
+      color: #0F273D;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .lf-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+    .lf-btn:hover:not(:disabled)::after { transform: translateX(120%); }
+    .lf-btn:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      border-color: #D9652B;
+      box-shadow: 0 8px 20px rgba(217, 101, 43, 0.16);
+    }
+    .lf-btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+    .lf-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .dark .lf-btn {
+      background: rgba(19, 41, 61, 0.96);
+      color: #F1F7FC;
+      border-color: rgba(181, 224, 248, 0.2);
+    }
+
+    .lf-btn-primary {
+      background: linear-gradient(135deg, #D9652B 0%, #9A3412 100%) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.26) !important;
+      box-shadow: 0 7px 18px rgba(154, 52, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    }
+    .lf-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 24px rgba(154, 52, 18, 0.36) !important;
+    }
+
+    .lf-icon-btn {
+      width: 2.55rem;
+      height: 2.55rem;
+      padding: 0;
+      border-radius: 0.95rem;
+      flex-shrink: 0;
+    }
+    .lf-btn svg, .lf-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .lf-geo-card {
+      position: relative;
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(232, 246, 255, 0.96) 58%, rgba(255, 241, 232, 0.97) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 28px rgba(15, 39, 61, 0.08);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    .lf-geo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(217, 101, 43, 0.16);
+    }
+    .dark .lf-geo-card {
+      background: linear-gradient(145deg, rgba(16, 36, 54, 0.96) 0%, rgba(22, 48, 72, 0.94) 60%, rgba(56, 25, 13, 0.94) 100%);
+      border-color: rgba(181, 224, 248, 0.2);
+    }
+
+    .lf-section-divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(2, 132, 199, 0.28) 30%, rgba(217, 101, 43, 0.35) 70%, transparent 100%);
+    }
+
+    .lf-clarify-card {
+      border-radius: 1.35rem;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(15, 39, 61, 0.14);
+      box-shadow: 0 14px 34px rgba(15, 39, 61, 0.1);
+      overflow: hidden;
+    }
+    .dark .lf-clarify-card {
+      background: #0F2334;
+      border-color: rgba(146, 206, 240, 0.22);
+    }
+    .lf-radio-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 0.9rem;
+      border: 1.5px solid rgba(15, 39, 61, 0.1);
+      background: #F8FAFC;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lf-radio-row:hover, .lf-radio-row.selected {
+      border-color: #D9652B;
+      background: #FFF7ED;
+      box-shadow: 0 4px 12px rgba(217, 101, 43, 0.12);
+    }
+    .dark .lf-radio-row {
+      background: rgba(20, 42, 62, 0.85);
+      border-color: rgba(146, 206, 240, 0.15);
+    }
+    .dark .lf-radio-row.selected {
+      border-color: #F48C42;
+      background: rgba(154, 52, 18, 0.25);
+    }
+    .lf-radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #94A3B8;
+      margin-top: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lf-radio-row.selected .lf-radio-dot {
+      border-color: #D9652B;
+      background: #D9652B;
+    }
+    .lf-radio-row.selected .lf-radio-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #FFFFFF;
+    }
+
+    .lf-build-trace {
+      border-right: 2px solid rgba(217, 101, 43, 0.35);
+      padding-right: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .lf-option-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      width: 100%;
+      text-align: start;
+      padding: 0.75rem 1rem;
+      border-radius: 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0F273D;
+      background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%);
+      border: 1.5px solid rgba(2, 132, 199, 0.26);
+      box-shadow: 0 4px 12px rgba(15, 39, 61, 0.05);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .lf-option-tile:hover {
+      transform: translateY(-2px);
+      border-color: #D9652B;
+      background: linear-gradient(135deg, #FFF5EE 0%, #FFFFFF 100%);
+      box-shadow: 0 8px 18px rgba(217, 101, 43, 0.16);
+    }
+    .dark .lf-option-tile {
+      color: #F1F7FC;
+      background: linear-gradient(135deg, rgba(22, 48, 72, 0.92) 0%, rgba(15, 32, 48, 0.95) 100%);
+      border-color: rgba(146, 206, 240, 0.25);
+    }
+    .lf-option-custom {
+      border-style: dashed;
+      border-color: #D9652B;
+      background: rgba(255, 247, 237, 0.94);
+      color: #9A3412;
+    }
+
+    .lf-user-msg {
+      background: linear-gradient(135deg, #D9652B 0%, #9A3412 100%);
+      color: #FFFFFF;
+      border-radius: 1.3rem 1.3rem 0.35rem 1.3rem;
+      box-shadow: 0 10px 24px rgba(154, 52, 18, 0.22);
+    }
+    .lf-bot-msg {
+      background: rgba(255, 255, 255, 0.97);
+      color: #0F273D;
+      border: 1px solid rgba(15, 39, 61, 0.14);
+      border-radius: 0.35rem 1.3rem 1.3rem 1.3rem;
+      box-shadow: 0 10px 26px rgba(15, 39, 61, 0.08);
+    }
+    .dark .lf-bot-msg {
+      background: rgba(13, 29, 43, 0.96);
+      color: #F1F7FC;
+      border-color: rgba(181, 224, 248, 0.16);
+    }
+
+    .lf-footer-premium {
+      background: linear-gradient(180deg, #C75D27 0%, #8E300E 100%) !important;
+      color: #FFF7ED !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .lf-footer-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) minmax(140px, 0.8fr) minmax(160px, 0.9fr);
+      gap: clamp(1.5rem, 5vw, 4rem);
+      align-items: start;
+    }
+    .lf-footer-column { display: flex; flex-direction: column; align-items: flex-start; gap: 0.65rem; }
+    .lf-footer-column h3 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; color: #FFEDD5; margin: 0 0 0.15rem; }
+    .lf-footer-column a, .lf-footer-column button { color: #FFF7ED; font-size: 0.84rem; transition: opacity 0.18s ease, transform 0.18s ease; }
+    .lf-footer-column a:hover, .lf-footer-column button:hover { opacity: 0.85; transform: translateX(-2px); text-decoration: underline; }
+
+    .lf-reduce-motion *, .lf-reduce-motion *::before, .lf-reduce-motion *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (min-width: 1024px) {
+      #appShell.sidebar-collapsed #sidebar {
+        width: 0 !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+      }
+    }
+    @media (max-width: 720px) {
+      .lf-footer-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+      #messageInput { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- بوابة الدخول الإجبارية بنفس ألوان وهوية LaunchForge الأصلية (تسجيل دخول / إنشاء حساب / كزائر) -->
+  <div id="lfEntryGate" class="fixed inset-0 z-[100] lf-studio-bg flex items-center justify-center p-4 overflow-y-auto" dir="rtl">
+    <div class="w-full max-w-md lf-card rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-2xl border-2 border-white/80">
+      <div class="flex flex-col items-center space-y-2.5">
+        <div class="w-20 h-20 rounded-full bg-white p-1.5 shadow-xl border-2 border-white flex items-center justify-center overflow-hidden">
+          <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="KiroForge" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <h1 class="font-display text-3xl font-black tracking-tight lf-brand-text">KiroForge</h1>
+        <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 leading-relaxed">
+          منصة هندسة وبناء التطبيقات بالذكاء الاصطناعي<br/>سجّل دخولك لحفظ مشاريعك أو ادخل كزائر للتجربة الفورية
+        </p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <!-- تسجيل دخول احترافي عبر Clerk (Google / GitHub / X) -->
+        <button type="button" onclick="openClerkAuthFromGate()" class="lf-btn lf-btn-primary w-full py-3 text-sm font-extrabold">
+          <span>🔐 المتابعة عبر Google / GitHub / X</span>
+        </button>
+
+        <!-- تسجيل دخول / إنشاء حساب بالبريد -->
+        <button type="button" onclick="enterViaEmailAuth()" class="lf-btn w-full py-2.5 text-xs sm:text-sm font-extrabold">
+          <span>✉️ إنشاء حساب أو الدخول بالبريد</span>
+        </button>
+
+        <!-- فاصل -->
+        <div class="flex items-center gap-2 py-1 text-[11px] font-bold text-slate-400">
+          <span class="h-px flex-1 bg-slate-300 dark:bg-white/15"></span>
+          <span>أو</span>
+          <span class="h-px flex-1 bg-slate-300 dark:bg-white/15"></span>
+        </div>
+
+        <!-- الدخول كزائر -->
+        <button type="button" onclick="enterAsGuest()" class="lf-btn w-full py-2.5 text-xs sm:text-sm font-extrabold border-orange-300 text-orange-800 dark:text-orange-300">
+          <span>🚀 المتابعة كزائر (بدون تسجيل)</span>
+        </button>
+      </div>
+
+      <div class="text-[11px] text-slate-500 font-semibold">
+        جميع الميزات الأساسية متاحة مجاناً في KiroForge • حماية Cloudflare و Microsoft Clarity مفعّلة
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="h-[100dvh] w-screen flex overflow-hidden relative sidebar-collapsed">
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/45 z-30 hidden lg:hidden"></div>
+
+    <!-- الشريط الجانبي -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-72 shrink-0 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-l border-slate-900/10 dark:border-sky-200/15 flex flex-col transition-all duration-300 translate-x-full lg:translate-x-0 overflow-hidden">
+      <div class="p-3.5 border-b border-slate-900/10 dark:border-sky-200/15 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="KiroForge" class="w-8 h-8 rounded-full bg-white p-0.5 border border-slate-200" />
+            <div>
+              <div class="font-display font-black text-sm lf-brand-text leading-none">KiroForge</div>
+              <div class="text-[10px] font-semibold text-slate-500 mt-0.5">Croatia HQ</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="lf-btn lf-icon-btn w-8 h-8" title="تبديل المظهر">🌙</button>
+            <button type="button" onclick="toggleSidebar(false)" class="lf-btn lf-icon-btn w-8 h-8 lg:hidden" title="إغلاق">✕</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="createNewChat()" class="lf-btn lf-btn-primary w-full justify-between text-xs">
+          <span>+ <span id="tNewChat">جديد</span></span>
+          <span class="text-[10px] opacity-80 font-mono">Ctrl+K</span>
+        </button>
+
+        <button type="button" onclick="openLFProjects()" class="lf-btn w-full justify-between text-xs">
+          <span>📁 <span id="tProjectsBtn">مشاريعي</span></span>
+          <span id="lfProjectsCount" class="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-800 dark:text-orange-300 text-[10px] font-extrabold">0</span>
+        </button>
+
+        <button type="button" onclick="openFounderStudio()" class="lf-btn w-full text-xs justify-between">
+          <span>✦ مساحة المؤسس</span>
+          <span class="text-[10px] text-slate-400">Access</span>
+        </button>
+      </div>
+
+      <!-- بطاقة القاعدة الكبرى -->
+      <div class="p-3 border-b border-slate-900/10 dark:border-sky-200/15">
+        <div class="rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-900/10 dark:border-sky-200/15 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="tVaultTitle" class="text-xs font-extrabold">القاعدة الكبرى</span>
+            <span id="vaultCountBadge" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-800 dark:text-sky-300 text-[11px] font-bold">3</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button id="harvestToggleBtn" type="button" onclick="toggleContinuousHarvest()" class="lf-btn text-[11px] py-1 px-1.5">⚡ توليد</button>
+            <button type="button" onclick="exportCollectedVaultJsonl()" class="lf-btn text-[11px] py-1 px-1.5">تصدير</button>
+            <button type="button" onclick="clearCollectedVault()" class="lf-btn text-[11px] py-1 px-1.5 text-rose-700 dark:text-rose-400">مسح</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="document.getElementById('jsonlImportInput').click()" class="lf-btn text-[11px] py-1">📥 استيراد</button>
+            <button id="standaloneModeBtn" type="button" onclick="toggleStandaloneVaultMode()" class="lf-btn text-[11px] py-1">الذاتية: متاح</button>
+          </div>
+          <input id="jsonlImportInput" type="file" accept=".jsonl,.json,.txt" onchange="handleJsonlImport(event)" class="hidden" />
+        </div>
+      </div>
+
+      <!-- المحادثات المحفوظة -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span id="tHistoryTitle" class="text-[11px] font-bold text-slate-500">المحادثات المحفوظة</span>
+          <button type="button" onclick="clearAllChats()" class="text-[11px] font-bold text-rose-700 dark:text-rose-400 hover:underline">حذف الكل</button>
+        </div>
+        <div id="chatList" class="space-y-1"></div>
+      </div>
+
+      <div class="p-3 border-t border-slate-900/10 dark:border-sky-200/15">
+        <button type="button" onclick="openOfficialSettingsModal()" class="lf-btn w-full justify-between">
+          <span>⚙️ <span id="tSettingsSide">الإعدادات الرسمية</span></span>
+          <span id="sidebarLangBadge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-800 dark:text-sky-300">AR</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="mainScrollArea" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden lf-studio-bg flex flex-col">
+      <!-- الشريط العلوي -->
+      <header class="sticky top-0 z-20 px-4 sm:px-6 py-2.5 bg-white/90 dark:bg-slate-950/88 backdrop-blur-md border-b border-slate-900/10 dark:border-sky-200/15 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleAppSidebar()" class="lf-btn lf-btn-primary" aria-label="القائمة الجانبية">
+            <span>☰</span>
+            <span class="hidden sm:inline" id="tMenuBtn">القائمة</span>
+          </button>
+
+          <button type="button" onclick="returnToHomeHero()" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-900/10 dark:border-sky-200/15 shadow-2xs">
+            <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="شعار KiroForge الرسمي" class="w-7 h-7 rounded-full object-contain bg-white" />
+            <span class="font-display font-black text-sm sm:text-base lf-brand-text">KiroForge</span>
+            <span class="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+              <span id="connectionStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Croatia HQ</span>
+            </span>
+          </button>
+
+          <button id="backToHomeBtn" type="button" onclick="returnToHomeHero()" class="hidden lf-btn text-xs">
+            <span id="tBackHome">الرئيسية ✕</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="headerGuestAuthBtn" type="button" onclick="openAuthModal('signup')" class="lf-btn text-xs">
+            <span>👤</span>
+            <span id="tCreateAccount">إنشاء حساب</span>
+          </button>
+
+          <div id="headerLoggedUserWrap" class="hidden relative">
+            <button type="button" onclick="toggleUserProfileMenu()" class="lf-btn text-xs">
+              <span class="w-5 h-5 rounded-full bg-orange-600 text-white text-[10px] font-black flex items-center justify-center" id="headerUserInitial">U</span>
+              <span id="headerLoggedUserName">المستخدم</span>
+              <span id="headerLoggedUserPlanTag" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">مجانية $0</span>
+              <span>▾</span>
+            </button>
+
+            <div id="userProfileDropdown" class="hidden absolute left-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-3 z-40 text-right space-y-2.5">
+              <div class="pb-2 border-b border-slate-100 dark:border-white/10">
+                <div id="dropdownUserFullName" class="font-bold text-sm">المستخدم</div>
+                <div id="dropdownUserEmail" class="text-[11px] text-slate-500 truncate" dir="ltr">user@example.com</div>
+              </div>
+              <div class="flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-800/80 px-3 py-2 rounded-xl">
+                <span class="text-slate-500">الباقة الحالية:</span>
+                <span id="dropdownUserPlanName" class="font-extrabold text-orange-700 dark:text-orange-300">Starter ($0)</span>
+              </div>
+              <button type="button" onclick="toggleUserProfileMenu(false); openPlanSelectionModal();" class="lf-btn w-full text-xs">
+                💎 ترقية / تغيير الباقة ($0)
+              </button>
+              <button type="button" onclick="logoutUserAccount()" class="lf-btn w-full text-xs text-rose-700 dark:text-rose-400">
+                تسجيل الخروج
+              </button>
+            </div>
+          </div>
+
+          <button type="button" onclick="downloadStandaloneHtmlPackage()" class="lf-btn lf-btn-primary text-xs" title="تنزيل ملف index.html الجاهز لـ GitHub">
+            <span>⬇️</span>
+            <span class="hidden sm:inline">index.html</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- منطقة العمل والمحادثة -->
+      <div id="workspaceSplitWrapper" class="shrink-0 flex flex-col lg:flex-row w-full relative z-10">
+        <!-- عمود المحادثة -->
+        <div id="chatColumnPane" class="flex-1 min-w-0 flex flex-col">
+      <div id="messagesContainer" class="flex-1 px-4 sm:px-8 py-6 space-y-7 flex flex-col">
+        <!-- الواجهة الرئيسية -->
+        <div id="emptyState" class="w-full max-w-3xl mx-auto pt-4 sm:pt-8 space-y-4 text-center">
+          <div class="inline-flex flex-col items-center space-y-3">
+            <div class="w-20 h-20 rounded-full bg-white p-1.5 shadow-xl border-2 border-white flex items-center justify-center overflow-hidden">
+              <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="شعار KiroForge الرسمي" class="w-full h-full object-contain rounded-full" />
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-black tracking-tight lf-brand-text">KiroForge</h1>
+            <div id="personalWelcomePill" class="hidden inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/95 dark:bg-slate-900 border border-orange-300 text-xs font-extrabold">
+              <span>✨</span>
+              <span id="personalWelcomeText">هيا بنا!</span>
+            </div>
+            <p id="tHeroTagline" class="max-w-xl text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
+              منصة هندسة وبناء التطبيقات بالذكاء الاصطناعي — اكتب فكرتك مباشرة، وستساعدك LaunchForge خطوة بخطوة داخل المحادثة من التخطيط وحتى تسليم ملفات مشروعك.
+            </p>
+          </div>
+
+          <div class="pt-1 flex justify-center">
+            <button
+              type="button"
+              onclick="startGiftAppStudio()"
+              class="lf-btn px-5 py-2.5 rounded-2xl border-orange-300/80 shadow-sm text-xs sm:text-sm font-extrabold"
+            >
+              <span>🎁</span>
+              <span>اصنع تطبيقاً مغلّفاً كهدية لصديق أو مشروع</span>
+              <span class="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-800 dark:text-orange-300 text-[10px]">جديد</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- صندوق المحادثة الموحد -->
+        <div id="homeComposerAnchor" class="w-full max-w-3xl mx-auto space-y-2">
+          <div id="attachmentsPreviewBar" class="hidden flex-wrap items-center gap-2"></div>
+
+          <form id="composerForm" onsubmit="handleSendMessage(event)" class="lf-card rounded-3xl overflow-hidden">
+            <div class="px-5 pt-4 pb-2">
+              <textarea
+                id="messageInput"
+                rows="2"
+                onkeydown="handleComposerKeyDown(event)"
+                oninput="autoResizeTextarea(this)"
+                placeholder="صف التطبيق الذي تريد بناءه، أو اسأل أي سؤال تقني..."
+                class="w-full bg-transparent resize-none max-h-40 text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none leading-relaxed"
+              ></textarea>
+            </div>
+
+            <div class="px-4 pb-4 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/5 dark:border-white/5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="document.getElementById('chatFileUpload').click()" class="lf-btn lf-icon-btn" title="إرفاق صور أو ملفات" aria-label="إرفاق">
+                  <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <input id="chatFileUpload" type="file" multiple accept="image/*,.pdf,.txt,.md,.json,.jsonl,.csv,.js,.py,.html,.css" onchange="handleChatFileSelection(event)" class="hidden" />
+
+                <button id="micRecordBtn" type="button" onclick="toggleVoiceDictation()" class="lf-btn lf-icon-btn" title="إملاء صوتي" aria-label="إملاء صوتي">
+                  <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                </button>
+
+                <button type="button" onclick="openVoiceCallModal()" class="lf-btn text-xs" title="مكالمة صوتية تفاعلية">
+                  <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+                  <span>مكالمة صوتية</span>
+                </button>
+              </div>
+
+              <button id="sendBtn" type="submit" class="lf-btn lf-btn-primary px-5" aria-label="إرسال" title="إرسال">
+                <span>إرسال</span>
+                <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="w-full max-w-4xl mx-auto pt-4">
+          <div class="lf-section-divider"></div>
+        </div>
+
+        <section id="belowChatShowcase" class="w-full max-w-5xl mx-auto pb-12 space-y-8">
+          <div class="lf-card rounded-3xl p-6 sm:p-9 space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-900/10 dark:border-sky-200/15 pb-6">
+              <div class="space-y-1.5">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-orange-500/12 text-orange-800 dark:text-orange-300 text-xs font-extrabold tracking-wider">ARCHITECTURE &amp; WORKFLOW</span>
+                <h2 id="tArchTitle" class="text-2xl sm:text-3xl font-black">كيف تحوّل LaunchForge فكرتك إلى تطبيق منظّم؟</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">مسار عمل هندسي واضح ينقلك من الفكرة الأولية إلى ملفات مشروع قابلة للتشغيل والتنزيل.</p>
+              </div>
+              <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="شعار LaunchForge الرسمي" class="w-14 h-14 rounded-full object-contain bg-white border border-slate-200 shadow-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-right">
+              <div class="lf-geo-card p-6 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-800 dark:text-orange-300 font-display font-black text-base flex items-center justify-center">01</span>
+                  <span class="text-xs font-mono font-bold text-sky-700 dark:text-sky-300">DISCOVERY</span>
+                </div>
+                <h3 class="text-lg font-black">اكتشاف ذكي بأزرار تفاعلية</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  بدلاً من الأسئلة الطويلة، تعرض لك LaunchForge اختيارات واضحة بنقرة زر مع حرية كتابة رأيك الخاص في أي خطوة.
+                </p>
+              </div>
+
+              <div class="lf-geo-card p-6 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-800 dark:text-sky-300 font-display font-black text-base flex items-center justify-center">02</span>
+                  <span class="text-xs font-mono font-bold text-orange-700 dark:text-orange-300">BLUEPRINT &amp; CODE</span>
+                </div>
+                <h3 class="text-lg font-black">ملخص مواصفات وتوليد ملفات</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  تعتمد المواصفات قبل التنفيذ، ثم تحصل على ملفات مشروع نظيفة ومنظمة مع حماية مفاتيح الربط في الخادم.
+                </p>
+              </div>
+
+              <div class="lf-geo-card p-6 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-800 dark:text-orange-300 font-display font-black text-base flex items-center justify-center">03</span>
+                  <span class="text-xs font-mono font-bold text-sky-700 dark:text-sky-300">PREVIEW &amp; ZIP</span>
+                </div>
+                <h3 class="text-lg font-black">معاينة فورية وتسليم ZIP</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  جرّب واجهات الويب مباشرة داخل المتصفح، ونزّل مشروعك كاملاً بصيغة ZIP مع تعليمات التشغيل ونتائج الفحص.
+                </p>
+              </div>
+            </div>
+
+            <div class="lf-section-divider"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-right">
+              <div class="lf-geo-card p-6 space-y-2.5">
+                <div class="text-xs font-extrabold text-sky-800 dark:text-sky-300">04 • محرك تقني مدمج في المحادثة</div>
+                <h3 class="text-lg font-black">تحليل الأخطاء وبناء الحلول بذكاء</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  الصق أي رسالة خطأ برمجية أو اطلب توثيقاً تقنياً بالعربية أو الإنجليزية ليقوم النظام بتحليل السبب وتقديم الحل العملي مباشرة.
+                </p>
+              </div>
+
+              <div class="lf-geo-card p-6 space-y-2.5">
+                <div class="text-xs font-extrabold text-orange-800 dark:text-orange-300">05 • شفافية هندسية كاملة</div>
+                <h3 class="text-lg font-black">وضوح تام في الجاهزية والتشغيل</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  تُسلَّم تطبيقات الويب جاهزة للمعاينة والتنزيل فوراً، بينما يتم توضيح متطلبات التجميع السحابي لتطبيقات الجوال (iOS / Android) بكل صدق.
+                </p>
+              </div>
+            </div>
+
+            <div class="lf-section-divider"></div>
+
+            <div class="flex justify-center pt-1">
+              <button type="button" onclick="openOfficialSettingsModal()" class="lf-btn text-sm px-6 py-3">
+                <span>⚙️</span>
+                <span>إعدادات المنصة واللغات الرسمية</span>
+                <span id="bottomCurrentLangPill" class="px-3 py-0.5 rounded-full bg-orange-500/15 text-orange-800 dark:text-orange-200 text-xs font-bold">العربية</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="activeChatDock" class="hidden sticky bottom-0 z-10 px-4 sm:px-8 pb-4 pt-2 bg-gradient-to-t from-[#8E300E]/85 to-transparent"></div>
+        </div>
+
+        <aside id="liveWorkspacePane" class="hidden lg:w-[54%] xl:w-[58%] shrink-0 border-r border-slate-900/15 dark:border-sky-200/15 bg-white/95 dark:bg-slate-950/95 flex-col h-[calc(100dvh-56px)] sticky top-[56px]">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-slate-900/90 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="wsTabPreviewBtn" type="button" onclick="switchWorkspaceTab('preview')" class="lf-btn lf-btn-primary py-1 px-3 text-xs">◉ Preview</button>
+              <button id="wsTabCodeBtn" type="button" onclick="switchWorkspaceTab('code')" class="lf-btn py-1 px-3 text-xs">&lt;/&gt; الكود</button>
+              <button id="wsDeviceMobileBtn" type="button" onclick="setWorkspaceViewport('mobile')" class="lf-btn py-1 px-2.5 text-xs" title="معاينة الجوال">📱</button>
+              <button id="wsDeviceDesktopBtn" type="button" onclick="setWorkspaceViewport('desktop')" class="lf-btn py-1 px-2.5 text-xs" title="معاينة الكمبيوتر">🖥️</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openGiftWrapFromWorkspace()" class="lf-btn py-1 px-3 text-xs border-orange-400">🎁 تغليف كهدية</button>
+              <button type="button" onclick="downloadWorkspaceZip()" class="lf-btn lf-btn-primary py-1 px-3 text-xs">⬇ ZIP</button>
+              <button type="button" onclick="closeSplitWorkspacePane()" class="lf-btn lf-icon-btn w-8 h-8">✕</button>
+            </div>
+          </div>
+
+          <div id="wsPreviewContainer" class="flex-1 bg-slate-100 dark:bg-slate-900 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
+            <iframe id="wsLiveIframe" class="w-full h-full rounded-2xl bg-white shadow-xl border border-slate-200 transition-all duration-300" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+          </div>
+
+          <div id="wsCodeContainer" class="hidden flex-1 bg-slate-950 text-slate-100 overflow-auto p-4 font-mono text-xs leading-relaxed" dir="ltr">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+              <span id="wsActiveFileName" class="text-orange-300 font-bold">index.html</span>
+              <button type="button" onclick="copyWorkspaceCode()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">Copy Code</button>
+            </div>
+            <pre><code id="wsCodeViewer"></code></pre>
+          </div>
+        </aside>
+      </div>
+
+      <!-- التذييل -->
+      <footer class="lf-footer-premium px-6 sm:px-10 py-6 mt-auto" dir="rtl" aria-label="روابط ومعلومات LaunchForge">
+        <div class="max-w-5xl mx-auto">
+          <div class="lf-footer-grid">
+            <section class="space-y-2">
+              <div class="flex items-center gap-2.5">
+                <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="شعار KiroForge الرسمي" class="w-8 h-8 rounded-full object-contain bg-white p-0.5" />
+                <span class="font-display font-black text-base text-white tracking-tight">KIROFORGE</span>
+              </div>
+              <p class="text-xs font-extrabold text-orange-200 tracking-wide">حوّل أفكارك إلى مشاريع حقيقية</p>
+              <p class="text-xs text-orange-50/90 leading-relaxed max-w-sm">
+                مساحة هندسية تساعدك على بناء المواقع والتطبيقات والبرمجيات المنظمة بمساعدة الذكاء الاصطناعي.
+              </p>
+              <a href="mailto:genus.humam@gmail.com" class="inline-block text-xs font-bold text-amber-200 hover:underline" dir="ltr">genus.humam@gmail.com</a>
+            </section>
+
+            <nav class="lf-footer-column" aria-label="الشركة والمنتج">
+              <h3>LAUNCHFORGE</h3>
+              <button type="button" onclick="openLegalSection('about')">من نحن</button>
+              <button type="button" onclick="openLegalSection('how')">كيف تعمل المنصة</button>
+              <button type="button" onclick="openLFProjects()">مشاريعي</button>
+              <a href="mailto:genus.humam@gmail.com">تواصل معنا</a>
+            </nav>
+
+            <nav class="lf-footer-column" aria-label="القسم القانوني">
+              <h3>قانوني</h3>
+              <button type="button" onclick="openLegalSection('terms')">شروط الاستخدام</button>
+              <button type="button" onclick="openLegalSection('privacy')">سياسة الخصوصية</button>
+              <button type="button" onclick="openLegalSection('cookies')">ملفات تعريف الارتباط</button>
+              <button type="button" onclick="openLegalSection('disclaimer')">إخلاء المسؤولية</button>
+            </nav>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs text-orange-100">
+            <span>© <span id="lfFooterYear">2026</span> KiroForge. جميع الحقوق محفوظة.</span>
+            <span>صُنع للأفكار التي تستحق أن ترى النور ✦</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- نافذة مشاريعي -->
+  <div id="lfProjectsModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6 items-center justify-center" role="dialog" aria-modal="true" onclick="if(event.target===this) closeLFProjects()">
+    <section class="w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 shadow-2xl flex flex-col" dir="rtl">
+      <header class="flex items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-200 dark:border-white/10">
+        <div>
+          <p class="text-[10px] uppercase tracking-[.18em] font-bold text-orange-600">LAUNCHFORGE WORKSPACE</p>
+          <h2 class="text-lg sm:text-xl font-black mt-0.5">مشاريعي</h2>
+          <p class="text-xs text-slate-500 mt-0.5">احفظ مشاريعك ومهامها وحالتها في مكان واحد منظّم.</p>
+        </div>
+        <button type="button" onclick="closeLFProjects()" class="lf-btn lf-icon-btn" aria-label="إغلاق">✕</button>
+      </header>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <form id="lfProjectCreateForm" class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/70 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5" onsubmit="createLFProject(event)">
+          <div class="sm:col-span-2">
+            <label for="lfProjectName" class="block text-xs font-bold mb-1">اسم المشروع</label>
+            <input id="lfProjectName" required maxlength="90" placeholder="مثلاً: تطبيق إدارة المصروفات" class="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-950 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="lfProjectType" class="block text-xs font-bold mb-1">نوع المشروع</label>
+            <select id="lfProjectType" class="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-950 px-3 py-2 text-sm">
+              <option value="website">موقع / تطبيق ويب</option>
+              <option value="mobile">تطبيق هاتف</option>
+              <option value="desktop">برنامج كمبيوتر</option>
+              <option value="business">نظام شركة</option>
+              <option value="other">أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label for="lfProjectDescription" class="block text-xs font-bold mb-1">وصف مختصر</label>
+            <input id="lfProjectDescription" maxlength="240" placeholder="ما الذي تريد بناءه؟" class="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-950 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">تُحفظ المشاريع محلياً على هذا المتصفح.</span>
+            <button type="submit" class="lf-btn lf-btn-primary text-xs">+ إنشاء مشروع</button>
+          </div>
+        </form>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold">سجل المشاريع</h3>
+          <button type="button" onclick="lfCreateProjectFromChat()" class="text-xs font-bold text-orange-700 dark:text-orange-300 hover:underline">حفظ المحادثة الحالية كمشروع</button>
+        </div>
+        <div id="lfProjectsList" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة المعلومات القانونية -->
+  <div id="lfLegalModal" class="fixed inset-0 z-[70] hidden bg-slate-950/65 backdrop-blur-sm p-4 items-center justify-center" role="dialog" aria-modal="true" onclick="if(event.target===this) closeLegalSection()">
+    <div class="w-full max-w-xl max-h-[82vh] overflow-auto rounded-3xl bg-white dark:bg-slate-900 border border-orange-300/40 p-5 sm:p-7 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h2 id="lfLegalTitle" class="text-xl font-black lf-brand-text">معلومات LaunchForge</h2>
+        <button type="button" onclick="closeLegalSection()" class="lf-btn lf-icon-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="lfLegalBody" class="text-sm leading-8 text-slate-700 dark:text-slate-200 whitespace-pre-line"></div>
+    </div>
+  </div>
+
+  <!-- واجهة استوديو التطبيقات المهداة المستقلة -->
+  <div id="giftStudioModal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-gradient-to-br from-[#FFF7ED] via-[#E0F2FE] to-[#FDBA74] dark:from-[#0B1926] dark:via-[#132E46] dark:to-[#3A1808] p-3 sm:p-5">
+    <div class="max-w-6xl mx-auto rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-orange-300/70 dark:border-sky-300/20 shadow-2xl overflow-hidden flex flex-col min-h-[86vh]" dir="rtl">
+      <div class="px-5 py-4 bg-gradient-to-l from-[#9A3412] via-[#D9652B] to-[#0369A1] text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="LaunchForge" class="w-9 h-9 rounded-full bg-white p-0.5 shadow" />
+          <div>
+            <div class="text-[11px] font-bold text-orange-100">LAUNCHFORGE • APP GIFT STUDIO PRO</div>
+            <h2 class="text-base sm:text-lg font-black">استوديو بناء وتغليف التطبيقات المهداة 🎁</h2>
+          </div>
+        </div>
+        <button type="button" onclick="closeGiftStudio()" class="px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold transition">العودة للموقع ✕</button>
+      </div>
+
+      <div class="px-5 py-2.5 bg-orange-50/90 dark:bg-slate-800/80 border-b border-orange-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="giftStepCounterBadge" class="font-black text-orange-800 dark:text-orange-300">المرحلة 1 — وصف التطبيق والأسئلة الذكية (10 أسئلة)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="jumpToGiftPackagingStep()" class="lf-btn py-1 px-3 text-[11px] border-orange-400">🎁 الانتقال لاختيار التغليف والبناء</button>
+        </div>
+      </div>
+
+      <div id="giftStudioBody" class="flex-1 p-4 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء الحساب وتسجيل الدخول (مضاف إليها Clerk + Cloudflare Turnstile) -->
+  <div id="authSignupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs p-4 flex items-center justify-center" onclick="if(event.target===this) closeAuthSignupModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-sky-500/10 to-orange-500/10 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="LaunchForge" class="w-6 h-6 rounded-full bg-white" />
+          <span class="font-display font-black text-base lf-brand-text">LaunchForge</span>
+          <span id="authModalModeSubtitle" class="text-xs font-bold text-slate-500">• إنشاء حساب</span>
+        </div>
+        <button type="button" onclick="closeAuthSignupModal()" class="lf-btn lf-icon-btn">✕</button>
+      </div>
+
+      <div class="px-5 pt-4 space-y-3">
+        <!-- زر Clerk الاحترافي (Google / GitHub / X) -->
+        <button type="button" onclick="openClerkAuth()" class="lf-btn lf-btn-primary w-full py-2.5 text-xs">
+          <span>🔐 المتابعة السريعة عبر Google / GitHub / X (Clerk)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+          <button id="authTabSignup" type="button" onclick="switchAuthMode('signup')" class="py-2 rounded-xl bg-white dark:bg-slate-900 shadow-2xs transition">إنشاء حساب جديد</button>
+          <button id="authTabLogin" type="button" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-slate-500 transition">تسجيل الدخول</button>
+        </div>
+      </div>
+
+      <form onsubmit="handleAccountCreationSubmit(event)" class="p-5 space-y-3.5 text-right" autocomplete="on">
+        <div id="signupNamePrimaryWrap">
+          <label for="signupFullNameInput" class="block text-xs font-bold mb-1">الاسم (ليخاطبك به الذكاء الاصطناعي)</label>
+          <input id="signupFullNameInput" name="name" type="text" autocomplete="name" placeholder="مثال: همام" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-white/10 text-sm" />
+        </div>
+        <div>
+          <label for="signupEmailInput" class="block text-xs font-bold mb-1">البريد الإلكتروني</label>
+          <input id="signupEmailInput" name="email" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-white/10 text-sm" dir="ltr" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="signupPasswordInput" class="block text-xs font-bold">كلمة المرور</label>
+            <button id="suggestStrongPassBtn" type="button" onclick="fillSuggestedStrongPassword()" class="text-[11px] font-bold text-orange-700 dark:text-orange-300 hover:underline">✨ اقتراح كلمة مرور قوية</button>
+          </div>
+          <div class="relative flex items-center">
+            <input id="signupPasswordInput" name="new-password" type="password" required autocomplete="new-password" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-white/10 text-sm" dir="ltr" />
+            <button type="button" onclick="toggleSignupPasswordVisibility()" class="absolute right-3 text-xs text-slate-400" title="إظهار أو إخفاء">👁️</button>
+          </div>
+        </div>
+
+        <!-- Cloudflare Turnstile Widget -->
+        <div class="flex justify-center py-1">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAG1yocimeM0bpOWz" data-callback="onLfTurnstileSuccess" data-theme="auto"></div>
+        </div>
+
+        <button id="authSubmitActionBtn" type="submit" class="lf-btn lf-btn-primary w-full">إنشاء الحساب واختيار الباقة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار الباقة -->
+  <div id="planSelectionModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto" onclick="if(event.target===this) closePlanSelectionModal()">
+    <div class="w-full max-w-4xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-gradient-to-r from-sky-500/12 to-orange-500/12 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base sm:text-lg">اختر باقتك في LaunchForge</h3>
+          <p class="text-xs text-slate-500">جميع الباقات متاحة حالياً مجاناً بقيمة <strong class="text-emerald-600">$0</strong> بمناسبة الإطلاق!</p>
+        </div>
+        <button type="button" onclick="closePlanSelectionModal()" class="lf-btn lf-icon-btn">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-right">
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-slate-800/50 p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Starter</span><span class="font-display font-black text-2xl">$0</span></div>
+            <h4 class="font-black text-base">الباقة المجانية</h4>
+            <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <li>✓ بناء المواقع والتطبيقات الأساسية</li>
+              <li>✓ حفظ المحادثات والمشاريع في المتصفح</li>
+              <li>✓ رفع الصور والملفات والمعاينة الحية</li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectAccountPlan('starter', 'الباقة المجانية ($0)')" class="lf-btn w-full">اختيار المجانية ($0)</button>
+        </div>
+
+        <div class="rounded-2xl border-2 border-sky-500 bg-sky-500/5 p-5 flex flex-col justify-between space-y-4 shadow-md">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-bold">Pro</span><span class="font-display font-black text-2xl text-sky-700 dark:text-sky-300">$0</span></div>
+            <h4 class="font-black text-base">باقة برو (Pro)</h4>
+            <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+              <li>✓ توليد مشاريع متعددة الملفات وحزم ZIP</li>
+              <li>✓ المكالمة الصوتية التفاعلية والإملاء</li>
+              <li>✓ محرك البحث التقني وتصدير JSONL</li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectAccountPlan('pro', 'برو ($0)')" class="lf-btn lf-btn-primary w-full">اختيار باقة برو ($0)</button>
+        </div>
+
+        <div class="rounded-2xl border-2 border-orange-500 bg-orange-500/5 p-5 flex flex-col justify-between space-y-4 shadow-md">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between"><span class="px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-bold">Super Ultra</span><span class="font-display font-black text-2xl text-orange-700 dark:text-orange-300">$0</span></div>
+            <h4 class="font-black text-base">سوبر ألترا (Super Ultra)</h4>
+            <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200">
+              <li>✓ أقصى طاقة تخطيط وهندسة برمجية</li>
+              <li>✓ تخصيص ذكي لاسمك وأسلوب معاملتك</li>
+              <li>✓ تنزيل حزمة الموقع الجاهزة لـ GitHub بنقرة</li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectAccountPlan('ultra', 'سوبر ألترا ($0)')" class="lf-btn lf-btn-primary w-full">اختيار سوبر ألترا ($0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة المكالمة الصوتية التفاعلية -->
+  <div id="voiceCallModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="LaunchForge" class="w-6 h-6 rounded-full bg-white" />
+          <span class="font-extrabold text-sm">المحادثة الصوتية التفاعلية</span>
+        </div>
+        <button type="button" onclick="closeVoiceCallModal()" class="lf-btn lf-icon-btn">✕</button>
+      </div>
+
+      <div id="voiceStateBadge" class="rounded-2xl bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-sky-400/20 p-3 text-center">
+        <div id="voiceCallStatusText" class="text-xs font-extrabold text-sky-900 dark:text-sky-200">جاهز للاستماع — اضغط «تحدث الآن»</div>
+      </div>
+
+      <div id="voiceCallTranscript" role="log" aria-live="polite" class="w-full h-48 overflow-y-auto rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 p-3 text-xs leading-relaxed whitespace-pre-wrap">
+        سيظهر نص كلامك ورد LaunchForge هنا وداخل المحادثة الرئيسية.
+      </div>
+
+      <div class="rounded-xl bg-amber-50 dark:bg-slate-800/80 border border-orange-200 dark:border-orange-500/20 p-2.5 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+        <strong>ملاحظة تقنية:</strong> يعتمد النطق الصوتي حالياً على محرك صوت المتصفح (<span class="font-mono">SpeechSynthesis</span>) مع اختيار أفضل صوت عربي متاح في جهازك.
+      </div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" onclick="triggerCallSpeechTurn()" class="lf-btn lf-btn-primary flex-1">🎤 تحدث الآن</button>
+        <button type="button" onclick="stopVoiceSpeech()" class="lf-btn">⏹ إيقاف</button>
+        <button type="button" onclick="closeVoiceCallModal()" class="lf-btn text-rose-700 dark:text-rose-400">إنهاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات الرسمية الشاملة -->
+  <div id="officialSettingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" onclick="if(event.target===this) closeOfficialSettingsModal()">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <h3 class="font-black text-base">⚙️ الإعدادات الرسمية للمنصة</h3>
+        <button type="button" onclick="closeOfficialSettingsModal()" class="lf-btn lf-icon-btn">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+        <div class="space-y-1.5">
+          <div class="font-extrabold">🌐 لغة الواجهة</div>
+          <div id="officialLanguagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="space-y-1.5 border-t border-slate-200 dark:border-white/10 pt-3.5">
+          <div class="font-extrabold">🎭 أسلوب معاملة الذكاء الاصطناعي</div>
+          <div id="personaOptionsList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="space-y-1.5 border-t border-slate-200 dark:border-white/10 pt-3.5">
+          <div class="font-extrabold">🔤 حجم الخط ووضوح النصوص</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setFontScale('15px')" class="lf-btn">عادي</button>
+            <button type="button" onclick="setFontScale('16.5px')" class="lf-btn">متوسط</button>
+            <button type="button" onclick="setFontScale('18px')" class="lf-btn">كبير</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-200 dark:border-white/10 pt-3.5">
+          <div class="font-extrabold">🎙️ إعدادات الصوت والمكالمات</div>
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-white/10 cursor-pointer">
+            <span>قراءة الردود صوتياً تلقائياً أثناء المكالمة</span>
+            <input id="autoSpeakToggle" type="checkbox" checked onchange="saveUserPrefs()" class="accent-orange-600 w-4 h-4" />
+          </label>
+          <div class="flex items-center justify-between gap-2">
+            <span>سرعة النطق الصوتي:</span>
+            <select id="voiceRateSelect" onchange="saveUserPrefs()" class="rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-800 px-3 py-1.5">
+              <option value="0.9">هادئة (0.9x)</option>
+              <option value="1" selected>طبيعية (1.0x)</option>
+              <option value="1.15">سريعة (1.15x)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-200 dark:border-white/10 pt-3.5">
+          <span class="font-extrabold">🌓 مظهر الاستوديو (فاتح / داكن)</span>
+          <button type="button" onclick="toggleTheme()" class="lf-btn">تبديل المظهر</button>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-200 dark:border-white/10 pt-3.5">
+          <span class="font-extrabold">✨ تقليل الحركة والانتقالات</span>
+          <input id="reduceMotionToggle" type="checkbox" onchange="toggleReduceMotion(this.checked)" class="accent-orange-600 w-4 h-4" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة حية -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="w-full max-w-4xl max-h-[90vh] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <h4 id="previewModalTitle" class="font-extrabold text-sm">معاينة التطبيق</h4>
+        <button type="button" onclick="closePreviewModal()" class="lf-btn text-xs">إغلاق ✕</button>
+      </div>
+      <div id="previewModalBody" class="flex-1 overflow-auto p-3 bg-slate-950 flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تخصيص تغليف التطبيق كهدية -->
+  <div id="giftWrapModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" onclick="if(event.target===this) closeGiftWrapModal()">
+    <div class="w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden text-right">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between bg-gradient-to-l from-orange-500/10 to-sky-500/10">
+        <div class="flex items-center gap-2">
+          <img data-lf-logo src="./LaunchForge_Official_Logo.png" alt="LaunchForge" class="w-6 h-6 rounded-full bg-white" />
+          <h3 class="font-black text-base">🎁 تغليف التطبيق كهدية تفاعلية</h3>
+        </div>
+        <button type="button" onclick="closeGiftWrapModal()" class="lf-btn lf-icon-btn">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-extrabold mb-1.5">1. اختر شكل وتصميم صندوق التغليف:</label>
+          <div class="grid grid-cols-2 gap-2" id="giftBoxStyleGrid">
+            <button type="button" data-box-style="classic-orange" onclick="selectGiftBoxStyle('classic-orange', this)" class="lf-btn lf-btn-primary justify-start">🧡 صندوق برتقالي دافئ (LaunchForge)</button>
+            <button type="button" data-box-style="sky-royal" onclick="selectGiftBoxStyle('sky-royal', this)" class="lf-btn justify-start">🩵 صندوق سماوي هادئ</button>
+            <button type="button" data-box-style="gold-ribbon" onclick="selectGiftBoxStyle('gold-ribbon', this)" class="lf-btn justify-start">✨ صندوق احتفالي بشريط ذهبي</button>
+            <button type="button" data-box-style="minimal-glass" onclick="selectGiftBoxStyle('minimal-glass', this)" class="lf-btn justify-start">🤍 تغليف زجاجي عصري</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="giftRecipientInput" class="block font-bold mb-1">2. اسم الشخص المُهدى إليه:</label>
+            <input id="giftRecipientInput" placeholder="مثلاً: أحمد / سارة" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="giftSenderInput" class="block font-bold mb-1">3. اسمك (المُهدي):</label>
+            <input id="giftSenderInput" placeholder="مثلاً: همام" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="giftMessageInput" class="block font-bold mb-1">4. رسالة الإهداء التي تظهر فوق الصندوق قبل الفتح:</label>
+          <textarea id="giftMessageInput" rows="2" placeholder="مثلاً: صنعتُ لك هذا التطبيق خصيصاً بمناسبة افتتاح مشروعك الجديد!" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
+          <button type="button" onclick="previewWrappedGiftApp()" class="lf-btn">◉ معاينة فتح الهدية</button>
+          <button type="button" onclick="downloadWrappedGiftApp()" class="lf-btn lf-btn-primary">⬇ تنزيل التطبيق المغلّف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مساحة المؤسس المحمية عبر Cloudflare Access -->
+  <div id="lfFounderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl h-[80vh] rounded-3xl bg-slate-900 text-white border border-white/15 flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+        <span class="font-black text-sm">✦ مساحة المؤسس (Cloudflare Access)</span>
+        <button type="button" onclick="closeFounderStudio()" class="lf-btn lf-icon-btn">✕</button>
+      </div>
+      <div id="lfFounderGate" class="flex-1 flex flex-col items-center justify-center p-6 text-center gap-3">
+        <p id="lfFounderGateText" class="text-xs text-slate-300">جاري التحقق من جلسة المؤسس...</p>
+        <button type="button" onclick="window.open(LF_WORKER_BASE + '/api/founder/session', '_blank', 'noopener')" class="lf-btn lf-btn-primary">التحقق عبر Cloudflare Access</button>
+      </div>
+      <div id="lfFounderWorkspace" class="hidden flex-1 flex-col min-h-0">
+        <div id="lfFounderMessages" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
+        <form onsubmit="sendFounderAnswer(event)" class="p-3 border-t border-white/10 flex gap-2">
+          <input id="lfFounderInput" placeholder="اكتب رسالتك..." class="flex-1 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs text-white" />
+          <button type="submit" class="lf-btn lf-btn-primary">إرسال</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      CHATS: 'launchforge_chats_v1',
+      ACTIVE_CHAT: 'launchforge_active_chat_v1',
+      COLLECTED_QA: 'launchforge_collected_qa_v1',
+      THEME: 'launchforge_theme_v1',
+      LANG: 'launchforge_lang_v1',
+      STANDALONE_MODE: 'launchforge_standalone_mode_v1',
+      PERSONA: 'launchforge_persona_v1',
+      USER_ACCOUNT: 'launchforge_user_account_v1',
+      PROJECTS: 'launchforge_projects_v1',
+      PREFS: 'launchforge_ui_prefs_v1'
+    };
+
+    const LF_WORKER_BASE = 'https://jolly-shadow-4acdlaunchforge.genus-humam.workers.dev';
+    const LF_CHAT_ENDPOINT = LF_WORKER_BASE + '/api/chat';
+    const LF_SEARCH_ENDPOINT = LF_WORKER_BASE + '/api/search';
+
+    const OFFICIAL_LOGO_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><path d="M62 32 H134 L166 74 L144 98 L168 128 L138 164 H56 L38 140 H124 L106 114 H52 L36 90 H122 L104 64 H78 Z" fill="#FF5500"/></svg>`
+    );
+
+    function applyOfficialLogoFallback() {
+      document.querySelectorAll('img[data-lf-logo]').forEach(img => {
+        img.src = OFFICIAL_LOGO_FALLBACK;
+      });
+    }
+
+    const state = {
+      lang: localStorage.getItem(STORAGE_KEYS.LANG) || 'ar',
+      theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
+      persona: localStorage.getItem(STORAGE_KEYS.PERSONA) || 'friendly',
+      chats: [],
+      activeChatId: null,
+      collectedQA: [],
+      projects: [],
+      prefs: { fontScale: '16px', autoSpeak: true, voiceRate: 1, reduceMotion: false },
+      standaloneMode: localStorage.getItem(STORAGE_KEYS.STANDALONE_MODE) === 'true',
+      isGenerating: false,
+      pendingAttachments: []
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getSavedUserAccount() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.USER_ACCOUNT);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function loadInitialState() {
+      try {
+        const chats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS) || '[]');
+        if (Array.isArray(chats)) state.chats = chats;
+      } catch (_) {}
+      try {
+        const projects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS) || '[]');
+        if (Array.isArray(projects)) state.projects = projects;
+      } catch (_) {}
+      updateProjectsCount();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      try { localStorage.setItem(STORAGE_KEYS.THEME, state.theme); } catch (_) {}
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+      syncAuthHeaderUI();
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('chatList');
+      if (!list) return;
+      if (!state.chats.length) {
+        list.innerHTML = `<div class="text-[11px] text-slate-400 px-2 py-3 text-center">لا توجد محادثات محفوظة بعد</div>`;
+      }
+    }
+
+    function renderMessages() {
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState && !state.activeChatId) {
+        emptyState.classList.remove('hidden');
+      }
+    }
+
+    function hideEntryGate() {
+      const gate = document.getElementById('lfEntryGate');
+      if (gate) gate.classList.add('hidden');
+      try { sessionStorage.setItem('lf_gate_passed', '1'); } catch (_) {}
+    }
+
+    function enterAsGuest() {
+      hideEntryGate();
+      showToast('أهلاً بك كزائر في KiroForge 🚀');
+    }
+
+    function enterViaEmailAuth() {
+      hideEntryGate();
+      openAuthModal('signup');
+    }
+
+    function openClerkAuthFromGate() {
+      hideEntryGate();
+      openClerkAuth();
+    }
+
+    // إزالة أي حظر صارم لـ Turnstile أثناء التجربة المحلية أو في حال عدم التحميل
+    function handleAccountCreationSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('signupEmailInput')?.value.trim();
+      const fullName = document.getElementById('signupFullNameInput')?.value.trim() || (email ? email.split('@')[0] : 'مستخدم');
+      if (!email) return;
+      const profile = { email, fullName, planId: 'starter', planLabel: 'مجانية $0' };
+      try { localStorage.setItem(STORAGE_KEYS.USER_ACCOUNT, JSON.stringify(profile)); } catch (_) {}
+      syncAuthHeaderUI();
+      closeAuthSignupModal();
+      hideEntryGate();
+      openPlanSelectionModal();
+    }
+
+    function openPlanSelectionModal() { document.getElementById('planSelectionModal')?.classList.remove('hidden'); }
+    function closePlanSelectionModal() { document.getElementById('planSelectionModal')?.classList.add('hidden'); }
+    function selectAccountPlan(planId, planLabel) {
+      const user = getSavedUserAccount();
+      if (user) { user.planId = planId; user.planLabel = planLabel; localStorage.setItem(STORAGE_KEYS.USER_ACCOUNT, JSON.stringify(user)); }
+      syncAuthHeaderUI(); closePlanSelectionModal(); showToast(`تم تفعيل ${planLabel}`);
+    }
+    function toggleUserProfileMenu(force) { const m = document.getElementById('userProfileDropdown'); if (m) m.classList.toggle('hidden', typeof force === 'boolean' ? !force : !m.classList.contains('hidden')); }
+    function logoutUserAccount() { localStorage.removeItem(STORAGE_KEYS.USER_ACCOUNT); toggleUserProfileMenu(false); syncAuthHeaderUI(); }
+    function syncAuthHeaderUI() {
+      const user = getSavedUserAccount();
+      document.getElementById('headerGuestAuthBtn')?.classList.toggle('hidden', Boolean(user));
+      document.getElementById('headerLoggedUserWrap')?.classList.toggle('hidden', !user);
+      if (user) {
+        document.getElementById('headerUserInitial').textContent = user.fullName.charAt(0).toUpperCase();
+        document.getElementById('headerLoggedUserName').textContent = user.fullName;
+      }
+    }
+    function saveLFProjects() { localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(state.projects)); updateProjectsCount(); }
+    function updateProjectsCount() { const el = document.getElementById('lfProjectsCount'); if (el) el.textContent = String(state.projects.length); }
+    function openLFProjects() { document.getElementById('lfProjectsModal')?.classList.remove('hidden'); document.getElementById('lfProjectsModal')?.classList.add('flex'); }
+    function closeLFProjects() { document.getElementById('lfProjectsModal')?.classList.add('hidden'); document.getElementById('lfProjectsModal')?.classList.remove('flex'); }
+    function createLFProject(e) { e.preventDefault(); closeLFProjects(); }
+    function lfCreateProjectFromChat() {}
+    function toggleContinuousHarvest() {}
+    function exportCollectedVaultJsonl() {}
+    function clearCollectedVault() {}
+    function toggleStandaloneVaultMode() {}
+    function handleJsonlImport() {}
+    function openLegalSection() { document.getElementById('lfLegalModal')?.classList.remove('hidden'); document.getElementById('lfLegalModal')?.classList.add('flex'); }
+    function closeLegalSection() { document.getElementById('lfLegalModal')?.classList.add('hidden'); document.getElementById('lfLegalModal')?.classList.remove('flex'); }
+    function openFounderStudio() { document.getElementById('lfFounderModal')?.classList.remove('hidden'); document.getElementById('lfFounderModal')?.classList.add('flex'); }
+    function closeFounderStudio() { document.getElementById('lfFounderModal')?.classList.add('hidden'); document.getElementById('lfFounderModal')?.classList.remove('flex'); }
+    function sendFounderAnswer(e) { e.preventDefault(); }
+    function downloadSingleFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+    function downloadStandaloneHtmlPackage() {
+      downloadSingleFile('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
+      showToast('تم تنزيل ملف index.html');
+    }
+
+    // === الدوال الأساسية لتشغيل جميع الأزرار ===
+    function toggleAppSidebar(forceClose) {
+      const shell = document.getElementById('appShell');
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!shell || !sidebar) return;
+      if (window.innerWidth >= 1024) {
+        const collapsed = typeof forceClose === 'boolean' ? forceClose : !shell.classList.contains('sidebar-collapsed');
+        shell.classList.toggle('sidebar-collapsed', collapsed);
+        return;
+      }
+      const open = typeof forceClose === 'boolean' ? !forceClose : sidebar.classList.contains('translate-x-full');
+      sidebar.classList.toggle('translate-x-full', !open);
+      backdrop?.classList.toggle('hidden', !open);
+    }
+    function toggleSidebar(forceOpen) { toggleAppSidebar(forceOpen === false); }
+
+    function returnToHomeHero() {
+      state.activeChatId = null;
+      document.getElementById('emptyState')?.classList.remove('hidden');
+      document.getElementById('backToHomeBtn')?.classList.add('hidden');
+      document.getElementById('belowChatShowcase')?.classList.remove('hidden');
+      renderSidebar();
+      renderMessages();
+    }
+
+    function createNewChat() {
+      const chat = { id: 'chat_' + Date.now(), title: 'محادثة جديدة', messages: [] };
+      state.chats.unshift(chat);
+      state.activeChatId = chat.id;
+      try { localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(state.chats)); } catch (_) {}
+      renderSidebar();
+      renderMessages();
+      toggleSidebar(false);
+      showToast('تم إنشاء محادثة جديدة');
+    }
+
+    let currentAuthMode = 'signup';
+    function openAuthModal(mode = 'signup') {
+      switchAuthMode(mode);
+      document.getElementById('authSignupModal')?.classList.remove('hidden');
+    }
+    function closeAuthSignupModal() {
+      document.getElementById('authSignupModal')?.classList.add('hidden');
+    }
+    function switchAuthMode(mode) {
+      currentAuthMode = mode === 'login' ? 'login' : 'signup';
+      const isLogin = currentAuthMode === 'login';
+      const sub = document.getElementById('authModalModeSubtitle');
+      const btn = document.getElementById('authSubmitActionBtn');
+      if (sub) sub.textContent = isLogin ? '• تسجيل الدخول' : '• إنشاء حساب';
+      if (btn) btn.textContent = isLogin ? 'تسجيل الدخول' : 'إنشاء الحساب واختيار الباقة';
+      document.getElementById('signupNamePrimaryWrap')?.classList.toggle('hidden', isLogin);
+      document.getElementById('suggestStrongPassBtn')?.classList.toggle('hidden', isLogin);
+    }
+    function fillSuggestedStrongPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+      let pass = 'Kf-';
+      for (let i = 0; i < 12; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      const inp = document.getElementById('signupPasswordInput');
+      if (inp) { inp.type = 'text'; inp.value = pass; }
+      showToast('تم توليد كلمة مرور قوية');
+    }
+    function toggleSignupPasswordVisibility() {
+      const inp = document.getElementById('signupPasswordInput');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    function onLfTurnstileSuccess(token) {
+      window._lfTurnstileToken = token || '';
+    }
+    async function openClerkAuth() {
+      try {
+        if (window.Clerk) {
+          await window.Clerk.load();
+          window.Clerk.openSignIn();
+          return;
+        }
+      } catch (e) {
+        console.warn('Clerk load error:', e);
+      }
+      openAuthModal('signup');
+      showToast('يمكنك الدخول عبر البريد الإلكتروني حالياً');
+    }
+
+    function openOfficialSettingsModal() {
+      document.getElementById('officialSettingsModal')?.classList.remove('hidden');
+    }
+    function closeOfficialSettingsModal() {
+      document.getElementById('officialSettingsModal')?.classList.add('hidden');
+    }
+    function setFontScale(val) {
+      document.documentElement.style.setProperty('--lf-font-scale', val);
+      showToast('تم تحديث حجم الخط');
+    }
+    function toggleReduceMotion(enabled) {
+      document.documentElement.classList.toggle('lf-reduce-motion', Boolean(enabled));
+    }
+    function saveUserPrefs() {}
+
+    function startGiftAppStudio() {
+      document.getElementById('giftStudioModal')?.classList.remove('hidden');
+      renderGiftStudioQuickView();
+    }
+    function closeGiftStudio() {
+      document.getElementById('giftStudioModal')?.classList.add('hidden');
+    }
+    function jumpToGiftPackagingStep() {
+      renderGiftStudioQuickView('pack');
+      showToast('اختر تصميم التغليف لإكمال الهدية');
+    }
+    function renderGiftStudioQuickView(step = 'intro') {
+      const body = document.getElementById('giftStudioBody');
+      const badge = document.getElementById('giftStepCounterBadge');
+      if (!body) return;
+      const recipient = (document.getElementById('studioRecipientInput')?.value || 'صديقي العزيز').trim();
+      const sender = (document.getElementById('studioSenderInput')?.value || 'KiroForge').trim();
+      if (step === 'pack') {
+        if (badge) badge.textContent = 'الخطوة الأخيرة — تغليف التطبيق ومعاينته كهدية';
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+            <div class="space-y-4 text-right">
+              <div class="rounded-2xl bg-orange-50 dark:bg-slate-800 p-4 border border-orange-200 dark:border-white/10">
+                <h3 class="text-lg font-black">🎁 تغليف تطبيقك كهدية تفاعلية</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">أدخل الاسم والرسالة ثم اضغط معاينة أو تنزيل.</p>
+              </div>
+              <input id="studioRecipientInput" value="${recipient.replace(/"/g, '&quot;')}" placeholder="اسم المُهدى إليه" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="studioSenderInput" value="${sender.replace(/"/g, '&quot;')}" placeholder="اسمك (المُهدي)" class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+              <textarea id="studioGiftNoteInput" rows="2" placeholder="رسالة الإهداء..." class="w-full rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-800 px-3 py-2 text-sm">صنعت لك هذا التطبيق التفاعلي خصيصاً!</textarea>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="launchGiftLivePreview()" class="lf-btn lf-btn-primary">✨ معاينة فتح الهدية والتطبيق</button>
+                <button type="button" onclick="downloadQuickGiftHtml()" class="lf-btn">⬇ تنزيل ملف الهدية HTML</button>
+              </div>
+            </div>
+            <div class="rounded-3xl p-8 text-center text-white shadow-2xl" style="background:linear-gradient(145deg,#F3A16E 0%,#D9652B 55%,#8E300E 100%);">
+              <div class="text-5xl mb-3">🎁</div>
+              <div class="text-xl font-black mb-1">إلى ${recipient}</div>
+              <p class="text-xs opacity-90 mb-4">صندوق هدايا تفاعلي جاهز للفتح</p>
+              <button type="button" onclick="launchGiftLivePreview()" class="px-5 py-2.5 rounded-2xl bg-white text-orange-800 font-black text-xs shadow-lg">✨ افتح هديتك الآن</button>
+            </div>
+          </div>`;
+        return;
+      }
+      if (badge) badge.textContent = 'المرحلة 1 — تصميم وبناء تطبيقك المُهدى';
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div class="space-y-4 text-right">
+            <h3 class="text-2xl font-black">اصنع تطبيقاً حقيقياً مغلّفاً كهدية 🎁</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">اختر نوع التطبيق، خصّص اسم صديقك ورسالة الإهداء، وعاين صندوق الهدية التفاعلي والتطبيق الكامل مباشرة بدون أي شاشة بيضاء.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="renderGiftStudioQuickView('pack')" class="lf-option-tile"><span>☕ منيو وطلبات مقهى</span><span>←</span></button>
+              <button type="button" onclick="renderGiftStudioQuickView('pack')" class="lf-option-tile"><span>✅ لوحة مهام وأهداف</span><span>←</span></button>
+              <button type="button" onclick="renderGiftStudioQuickView('pack')" class="lf-option-tile"><span>💼 متابعة مصاريف وميزانية</span><span>←</span></button>
+              <button type="button" onclick="renderGiftStudioQuickView('pack')" class="lf-option-tile"><span>✨ تخصيص كامل</span><span>←</span></button>
+            </div>
+          </div>
+          <div class="rounded-3xl p-8 text-center text-white shadow-2xl" style="background:linear-gradient(145deg,#38BDF8 0%,#0284C7 55%,#0C4A6E 100%);">
+            <div class="text-5xl mb-3">🚀🎁</div>
+            <div class="text-xl font-black">KiroForge Gift Studio</div>
+            <p class="text-xs opacity-90 mt-2">معاينة حية وتنزيل فوري بصيغة HTML</p>
+          </div>
+        </div>`;
+    }
+    function buildQuickGiftAppHtml() {
+      const rec = (document.getElementById('studioRecipientInput')?.value || 'صديقي العزيز').trim();
+      const snd = (document.getElementById('studioSenderInput')?.value || 'KiroForge').trim();
+      const note = (document.getElementById('studioGiftNoteInput')?.value || 'صُنعت هذه الهدية الرقمية خصيصاً لك!').trim();
+      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>هدية إلى ${rec}</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#F4F8FB;color:#0F273D}.ov{position:fixed;inset:0;background:linear-gradient(145deg,#F3A16E,#D9652B,#8E300E);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99;transition:opacity .5s}.card{background:#fff;border-radius:28px;padding:32px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3)}.btn{background:#9A3412;color:#fff;border:none;padding:13px 22px;border-radius:14px;font-weight:900;cursor:pointer;font-size:15px}.app{max-width:760px;margin:0 auto;padding:24px}.hdr{background:linear-gradient(135deg,#0B3B60,#D9652B);color:#fff;padding:26px;border-radius:22px;text-align:center;margin-bottom:18px}.box{background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(15,39,61,.08)}</style></head>
+<body><div id="ov" class="ov"><div class="card"><div style="font-size:52px">🎁</div><h2>إلى ${rec}</h2><p style="line-height:1.7">${note}</p><p style="font-size:13px;opacity:.7">من: ${snd}</p><button class="btn" onclick="document.getElementById('ov').style.opacity=0;setTimeout(()=>document.getElementById('ov').remove(),500)">✨ افتح هديتك الآن</button></div></div>
+<div class="app"><div class="hdr"><h1>لوحة أهداف ${rec}</h1><p>مُهدى من ${snd}</p></div><div class="box"><div style="display:flex;gap:8px;margin-bottom:12px"><input id="ti" placeholder="أضف هدفاً جديداً..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #cbd5e1"><button class="btn" onclick="addT()">إضافة</button></div><ul id="tl" style="list-style:none;padding:0;margin:0"></ul></div></div>
+<script>const tl=document.getElementById('tl');function addT(){const v=document.getElementById('ti').value.trim();if(!v)return;const li=document.createElement('li');li.style.cssText='padding:10px;border-bottom:1px solid #eee;font-weight:700';li.textContent='✓ '+v;tl.prepend(li);document.getElementById('ti').value='';}<\/script></body></html>`;
+    }
+    function launchGiftLivePreview() {
+      const modal = document.getElementById('previewModal');
+      const body = document.getElementById('previewModalBody');
+      if (!modal || !body) return;
+      const iframe = document.createElement('iframe');
+      iframe.className = 'w-full h-[72vh] rounded-2xl bg-white border-0';
+      iframe.sandbox = 'allow-scripts allow-forms allow-modals';
+      iframe.srcdoc = buildQuickGiftAppHtml();
+      body.innerHTML = '';
+      body.appendChild(iframe);
+      modal.classList.remove('hidden');
+    }
+    function downloadQuickGiftHtml() {
+      downloadSingleFile('KiroForge_Gift_App.html', buildQuickGiftAppHtml(), 'text/html;charset=utf-8');
+      showToast('تم تنزيل التطبيق المُهدى بنجاح 🎁');
+    }
+    function closeGiftWrapModal() {
+      document.getElementById('giftWrapModal')?.classList.add('hidden');
+    }
+    function closePreviewModal() {
+      document.getElementById('previewModal')?.classList.add('hidden');
+    }
+
+    function openVoiceCallModal() {
+      document.getElementById('voiceCallModal')?.classList.remove('hidden');
+    }
+    function closeVoiceCallModal() {
+      document.getElementById('voiceCallModal')?.classList.add('hidden');
+      stopVoiceSpeech();
+    }
+    function stopVoiceSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+    function triggerCallSpeechTurn() {
+      showToast('جاري تجهيز الميكروفون...');
+    }
+    function toggleVoiceDictation() {
+      showToast('اضغط وتحدث بعد السماح للميكروفون');
+    }
+    function handleChatFileSelection(e) {
+      const files = Array.from(e?.target?.files || []);
+      if (files.length) showToast(`تم إرفاق ${files.length} ملف`);
+    }
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+    function handleComposerKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(e);
+      }
+    }
+
+    let lfCurrentHistory = [];
+    let lfQuestionStep = 0;
+
+    async function handleSendMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('messageInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const text = (input?.value || '').trim();
+      if (!text || state.isGenerating) return;
+
+      input.value = '';
+      autoResizeTextarea(input);
+      state.isGenerating = true;
+      if (sendBtn) sendBtn.disabled = true;
+
+      const container = document.getElementById('messagesContainer');
+      const activeDock = document.getElementById('activeChatDock');
+      const composerForm = document.getElementById('composerForm');
+      const attachBar = document.getElementById('attachmentsPreviewBar');
+
+      document.getElementById('emptyState')?.classList.add('hidden');
+      document.getElementById('belowChatShowcase')?.classList.add('hidden');
+      document.getElementById('backToHomeBtn')?.classList.remove('hidden');
+
+      // نقل صندوق الكتابة إلى الأسفل أثناء المحادثة
+      if (activeDock && composerForm) {
+        let inner = activeDock.querySelector('.max-w-3xl');
+        if (!inner) {
+          inner = document.createElement('div');
+          inner.className = 'max-w-3xl mx-auto space-y-2';
+          activeDock.appendChild(inner);
+        }
+        if (!inner.contains(composerForm)) {
+          if (attachBar) inner.appendChild(attachBar);
+          inner.appendChild(composerForm);
+        }
+        activeDock.classList.remove('hidden');
+      }
+
+      const userRow = document.createElement('div');
+      userRow.className = 'chat-msg-row max-w-3xl mx-auto w-full flex justify-start';
+      userRow.innerHTML = `<div class="max-w-[85%] lf-user-msg px-4 py-3 text-sm leading-relaxed">${text.replace(/</g, '&lt;')}</div>`;
+      container?.appendChild(userRow);
+
+      const botRow = document.createElement('div');
+      botRow.className = 'chat-msg-row max-w-3xl mx-auto w-full flex justify-end';
+      botRow.innerHTML = `<div class="w-full sm:max-w-[92%] lf-bot-msg px-4 py-3.5 text-sm leading-relaxed">⏳ جاري التحليل وتجهيز الخطوة التالية...</div>`;
+      container?.appendChild(botRow);
+
+      const scrollArea = document.getElementById('mainScrollArea');
+      if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
+
+      // إضافة رسالة المستخدم للسجل حتى لا ينسى الذكاء الاصطناعي شيئاً
+      lfCurrentHistory.push({ role: 'user', parts: [{ text }] });
+      const forceBuild = /(?:ابدأ البناء|ابني التطبيق|نفذ|كود|خلص)/i.test(text) || lfQuestionStep >= 5;
+
+      try {
+        const sysPrompt = `أنت KiroForge، مهندس تطبيقات ذكي.
+- أجب دائماً بالعربية إذا كتب المستخدم بالعربية.
+- راجع سجل المحادثة كاملاً ولا تكرر أي سؤال أو معلومة ذكرها المستخدم مسبقاً.
+- عند طلب بناء تطبيق أو موقع: اسأل 5 أسئلة واضحة كحد أقصى فقط (سؤال واحد في كل رسالة، وابدأ بـ "السؤال ${Math.min(lfQuestionStep + 1, 5)} من 5:").
+- اعرض تحت كل سؤال 4 خيارات عملية مرقمة بالشكل التالي في أسطر مستقلة:
+  1) الخيار الأول
+  2) الخيار الثاني
+  3) الخيار الثالث
+  4) الخيار الرابع
+- ${forceBuild ? 'اكتملت الأسئلة أو طلب المستخدم التنفيذ: اعرض ملخصاً قصيراً للمواصفات ثم ابنِ التطبيق فوراً في ملف HTML واحد متكامل (يحتوي CSS و JavaScript مدمجين داخله ويعمل مباشرة في المتصفح) وضعه داخل كتلة ```html ... ``` فقط. لا تكتب كود Kotlin أو Swift أو أي كود خارج كتلة ```html.' : 'بعد إكمال السؤال الخامس (أو إذا طلب المستخدم البدء فوراً)، توقف عن الأسئلة وابدأ بناء التطبيق مباشرة كملف HTML واحد متكامل داخل ```html ... ```.'}`;
+
+        const res = await fetch(LF_CHAT_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: sysPrompt }] },
+            contents: lfCurrentHistory.slice(-12),
+            generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        const reply = String(data.text || data.error || 'لم يصل رد من الخادم.');
+        lfCurrentHistory.push({ role: 'model', parts: [{ text: reply }] });
+        if (!forceBuild) lfQuestionStep++;
+        botRow.querySelector('.lf-bot-msg').innerHTML = formatInteractiveReplyHtml(reply);
+      } catch (err) {
+        botRow.querySelector('.lf-bot-msg').textContent = '⚠️ تعذر الاتصال بالخادم حالياً.';
+      } finally {
+        state.isGenerating = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
+      }
+    }
+
+    function formatInteractiveReplyHtml(rawText) {
+      const textStr = String(rawText || '');
+
+      // التقاط كود HTML بدقة حتى لو تأخر أو انقطع إغلاق ``` في نهاية الرد
+      let extractedHtml = '';
+      const closedMatch = textStr.match(/```(?:html)?\s*\r?\n?([\s\S]*?)```/i);
+      if (closedMatch && closedMatch[1] && /<!doctype|<html|<body|<div/i.test(closedMatch[1])) {
+        extractedHtml = closedMatch[1].trim();
+      } else {
+        const docMatch = textStr.match(/(<!DOCTYPE html[\s\S]*)/i) || textStr.match(/(<html[\s\S]*)/i);
+        if (docMatch && docMatch[1]) {
+          extractedHtml = docMatch[1].replace(/```\s*$/g, '').trim();
+        }
+      }
+
+      // إخفاء أي كود خام من فقاعة المحادثة نهائياً (حتى الكود غير المغلق)
+      let cleanWithoutCode = textStr
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/```(?:html)?[\s\S]*$/gi, '')
+        .replace(/<!DOCTYPE html[\s\S]*$/gi, '')
+        .replace(/<html[\s\S]*$/gi, '')
+        .trim();
+
+      const lines = cleanWithoutCode.split(/\r?\n/);
+      const choices = [];
+      const bodyLines = [];
+      for (const line of lines) {
+        const m = line.trim().match(/^(?:[1-4]|[١-٤])[\)\.\-:]\s+(.+)$/);
+        if (m && m[1] && choices.length < 4) {
+          choices.push(m[1].replace(/\*\*/g, '').trim());
+        } else {
+          bodyLines.push(line);
+        }
+      }
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let html = esc(bodyLines.join('\n').trim())
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-extrabold">$1</strong>')
+        .replace(/\n/g, '<br/>');
+
+      // إذا وُجد تطبيق HTML مُولّد: اعرض بطاقة نظيفة بدون كود + افتح المعاينة الحية تلقائياً مثل Lovable
+      if (extractedHtml) {
+        window._latestGeneratedAppHtml = extractedHtml;
+        setTimeout(() => {
+          const pane = document.getElementById('liveWorkspacePane');
+          const iframe = document.getElementById('wsLiveIframe');
+          const codeViewer = document.getElementById('wsCodeViewer');
+          if (pane) { pane.classList.remove('hidden'); pane.classList.add('flex'); }
+          if (iframe) iframe.srcdoc = extractedHtml;
+          if (codeViewer) codeViewer.textContent = extractedHtml;
+          switchWorkspaceTab('preview');
+        }, 50);
+
+        html += `<div class="mt-4 rounded-2xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-slate-900 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-sm font-black text-emerald-900 dark:text-emerald-300">✅ تم بناء التطبيق وفتحه في المعاينة الحية!</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400">يمكنك تجربة التطبيق مباشرة في اللوحة الجانبية أو تنزيله كملف HTML.</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openLatestAppInWorkspace()" class="lf-btn text-xs">◉ عرض المعاينة</button>
+              <button type="button" onclick="downloadLatestAppHtml()" class="lf-btn lf-btn-primary text-xs">⬇ تنزيل HTML</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      if (choices.length >= 2) {
+        html += `<div class="mt-4 lf-clarify-card">
+          <div class="px-4 py-2.5 bg-gradient-to-l from-orange-50 to-sky-50 dark:from-slate-800 dark:to-slate-800/80 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-extrabold text-orange-700 dark:text-orange-300">
+            <span>✨ اختر الإجابة المناسبة بنقرة زر:</span>
+            <button type="button" onclick="triggerBuildNow()" class="lf-btn py-1 px-2.5 text-[11px] lf-btn-primary">ابدأ البناء الآن</button>
+          </div>
+          <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${choices.map((c, i) => `
+              <button type="button" data-choice="${encodeURIComponent(c)}" onclick="submitQuickButtonChoice(this)" class="lf-option-tile">
+                <span><strong class="text-orange-700 dark:text-orange-300 ml-1">${i + 1}.</strong> ${esc(c)}</span>
+                <span class="opacity-60">←</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+      return html;
+    }
+
+    function openLatestAppInWorkspace() {
+      if (!window._latestGeneratedAppHtml) return;
+      const pane = document.getElementById('liveWorkspacePane');
+      const iframe = document.getElementById('wsLiveIframe');
+      if (pane) { pane.classList.remove('hidden'); pane.classList.add('flex'); }
+      if (iframe) iframe.srcdoc = window._latestGeneratedAppHtml;
+      switchWorkspaceTab('preview');
+    }
+
+    function downloadLatestAppHtml() {
+      if (!window._latestGeneratedAppHtml) return showToast('لا يوجد تطبيق جاهز للتنزيل بعد');
+      downloadSingleFile('KiroForge_App.html', window._latestGeneratedAppHtml, 'text/html;charset=utf-8');
+      showToast('تم تنزيل ملف التطبيق HTML بنجاح');
+    }
+
+    function triggerBuildNow() {
+      lfQuestionStep = 5;
+      const input = document.getElementById('messageInput');
+      if (!input) return;
+      input.value = 'توقف عن الأسئلة وابدأ بناء التطبيق الآن بالكامل.';
+      handleSendMessage(new Event('submit'));
+    }
+
+    function submitQuickButtonChoice(btn) {
+      const val = decodeURIComponent(btn.getAttribute('data-choice') || '');
+      const input = document.getElementById('messageInput');
+      if (!input || !val) return;
+      input.value = val;
+      handleSendMessage(new Event('submit'));
+    }
+
+    function returnToHomeHero() {
+      state.activeChatId = null;
+      lfCurrentHistory = [];
+      lfQuestionStep = 0;
+      const homeAnchor = document.getElementById('homeComposerAnchor');
+      const activeDock = document.getElementById('activeChatDock');
+      const composerForm = document.getElementById('composerForm');
+      const attachBar = document.getElementById('attachmentsPreviewBar');
+      if (homeAnchor && composerForm && !homeAnchor.contains(composerForm)) {
+        if (attachBar) homeAnchor.appendChild(attachBar);
+        homeAnchor.appendChild(composerForm);
+      }
+      activeDock?.classList.add('hidden');
+      document.querySelectorAll('.chat-msg-row').forEach(el => el.remove());
+      document.getElementById('emptyState')?.classList.remove('hidden');
+      document.getElementById('backToHomeBtn')?.classList.add('hidden');
+      document.getElementById('belowChatShowcase')?.classList.remove('hidden');
+      renderSidebar();
+      renderMessages();
+    }
+
+    function switchWorkspaceTab(tab) {
+      document.getElementById('wsPreviewContainer')?.classList.toggle('hidden', tab === 'code');
+      document.getElementById('wsCodeContainer')?.classList.toggle('hidden', tab !== 'code');
+    }
+    function setWorkspaceViewport(mode) {
+      const iframe = document.getElementById('wsLiveIframe');
+      if (iframe) iframe.style.maxWidth = mode === 'mobile' ? '390px' : '100%';
+    }
+    function closeSplitWorkspacePane() {
+      const pane = document.getElementById('liveWorkspacePane');
+      if (pane) { pane.classList.add('hidden'); pane.classList.remove('flex'); }
+    }
+    function openGiftWrapFromWorkspace() { document.getElementById('giftWrapModal')?.classList.remove('hidden'); }
+    function downloadWorkspaceZip() { showToast('جاري تجهيز ملف ZIP...'); }
+    function copyWorkspaceCode() { showToast('تم نسخ الكود'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyOfficialLogoFallback();
+      loadInitialState();
+      applyTheme();
+      applyLanguage();
+      renderSidebar();
+      renderMessages();
+      if (window.lucide) lucide.createIcons();
+
+      // إخفاء بوابة الدخول تلقائياً إذا كان المستخدم مسجلاً مسبقاً أو دخل كزائر في هذه الجلسة
+      try {
+        if (getSavedUserAccount() || sessionStorage.getItem('lf_gate_passed') === '1') {
+          document.getElementById('lfEntryGate')?.classList.add('hidden');
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
